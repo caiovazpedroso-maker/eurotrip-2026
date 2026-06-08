@@ -1,0 +1,1630 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Eurotrip 2026 Planner</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #18202a;
+      --muted: #657282;
+      --line: #d9e1e7;
+      --page: #f5f7f8;
+      --panel: #ffffff;
+      --soft: #eef3f6;
+      --navy: #20384f;
+      --teal: #0f766e;
+      --red: #b42318;
+      --amber: #b7791f;
+      --green: #237a45;
+      --violet: #6d4bc2;
+      --shadow: 0 18px 40px rgba(24, 32, 42, 0.12);
+      --radius: 8px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background:
+        linear-gradient(180deg, rgba(32, 56, 79, 0.10), transparent 360px),
+        var(--page);
+      color: var(--ink);
+    }
+
+    button, input, select, textarea {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+    }
+
+    .app-shell {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 280px minmax(0, 1fr);
+    }
+
+    .sidebar {
+      background: #152331;
+      color: #f8fbfd;
+      padding: 24px 18px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow: auto;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 26px;
+    }
+
+    .brand-mark {
+      width: 42px;
+      height: 42px;
+      border-radius: var(--radius);
+      display: grid;
+      place-items: center;
+      background: #f7c948;
+      color: #152331;
+      font-weight: 900;
+      letter-spacing: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 20px;
+      line-height: 1.08;
+    }
+
+    .brand p {
+      margin: 4px 0 0;
+      color: #b8c6d1;
+      font-size: 13px;
+    }
+
+    .nav-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: .12em;
+      color: #8fa0af;
+      margin: 22px 10px 10px;
+    }
+
+    .nav-button {
+      width: 100%;
+      color: #eaf1f5;
+      background: transparent;
+      border-radius: var(--radius);
+      padding: 11px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-align: left;
+    }
+
+    .nav-button:hover,
+    .nav-button.active {
+      background: rgba(255,255,255,0.10);
+    }
+
+    .icon {
+      width: 18px;
+      height: 18px;
+      flex: 0 0 auto;
+    }
+
+    .mini-panel {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-top: 18px;
+    }
+
+    .mini-panel strong {
+      display: block;
+      font-size: 22px;
+      margin-bottom: 4px;
+    }
+
+    .mini-panel span {
+      color: #b8c6d1;
+      font-size: 13px;
+    }
+
+    main {
+      padding: 30px;
+      min-width: 0;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 22px;
+    }
+
+    .eyebrow {
+      color: var(--teal);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: .12em;
+      font-weight: 800;
+      margin: 0 0 8px;
+    }
+
+    .title {
+      margin: 0;
+      font-size: 36px;
+      line-height: 1;
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      margin: 10px 0 0;
+      color: var(--muted);
+      max-width: 760px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: flex-end;
+    }
+
+    .btn {
+      min-height: 40px;
+      border-radius: var(--radius);
+      padding: 0 13px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--ink);
+      background: var(--panel);
+      border: 1px solid var(--line);
+      box-shadow: 0 1px 0 rgba(24,32,42,0.05);
+      white-space: nowrap;
+    }
+
+    .btn.primary {
+      background: var(--teal);
+      border-color: var(--teal);
+      color: white;
+    }
+
+    .btn.danger {
+      color: var(--red);
+    }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .kpi {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 18px 16px 14px;
+      box-shadow: 0 8px 20px rgba(24,32,42,0.05);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .kpi .row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .kpi h2 {
+      margin: 0;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+    }
+
+    .kpi strong {
+      display: block;
+      font-size: 32px;
+      letter-spacing: -.01em;
+      line-height: 1.1;
+      margin-top: 2px;
+    }
+
+    .kpi-helper {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .progress {
+      height: 7px;
+      border-radius: 999px;
+      background: var(--soft);
+      overflow: hidden;
+      margin-top: 12px;
+    }
+
+    .progress span {
+      display: block;
+      height: 100%;
+      width: var(--value, 0%);
+      background: var(--teal);
+    }
+
+    .view {
+      display: none;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    .toolbar {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 12px;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .chip {
+      min-height: 34px;
+      border-radius: 999px;
+      padding: 0 12px;
+      background: var(--soft);
+      color: var(--ink);
+      border: 1px solid transparent;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .chip.active {
+      border-color: var(--teal);
+      color: var(--teal);
+      background: #e9f7f5;
+      font-weight: 700;
+    }
+
+    .search {
+      min-height: 38px;
+      min-width: 260px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 0 12px;
+      background: #fbfcfd;
+    }
+
+    .shift-control {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--soft);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 4px;
+    }
+
+    .shift-control span {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+      padding: 0 6px;
+      white-space: nowrap;
+    }
+
+    .shift-button {
+      min-height: 30px;
+      border-radius: 6px;
+      padding: 0 10px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .shift-button.active {
+      background: var(--panel);
+      color: var(--teal);
+      box-shadow: 0 1px 0 rgba(24,32,42,0.05);
+    }
+
+    .calendar {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(132px, 1fr));
+      gap: 10px;
+    }
+
+    .weekday {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      padding: 0 8px;
+    }
+
+    .day-card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      min-height: 180px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: 0 8px 20px rgba(24,32,42,0.04);
+    }
+
+    .day-card.month-5 {
+      background: linear-gradient(180deg, rgba(15, 118, 110, 0.055), rgba(255,255,255,0.98) 62%);
+    }
+
+    .day-card.month-6 {
+      background: linear-gradient(180deg, rgba(183, 121, 31, 0.075), rgba(255,255,255,0.98) 62%);
+    }
+
+    .day-card.month-7 {
+      background: linear-gradient(180deg, rgba(35, 122, 69, 0.060), rgba(255,255,255,0.98) 62%);
+    }
+
+    .day-card.dim {
+      opacity: .45;
+    }
+
+    .day-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .date-num {
+      min-width: 34px;
+      height: 34px;
+      border-radius: var(--radius);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      background: var(--soft);
+      padding: 0 6px;
+    }
+
+    .date-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .date-meta strong {
+      display: block;
+      font-size: 13px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .date-meta span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .flag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 5px;
+      min-height: 20px;
+    }
+
+    .flag-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      height: 22px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.80);
+      border: 1px solid rgba(24,32,42,0.08);
+      padding: 2px 7px;
+      font-size: 13px;
+      line-height: 1;
+    }
+
+    .flag-pill .flag-label {
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: .04em;
+    }
+
+    .country-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .country-chip-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--soft);
+      border: 1.5px solid var(--line);
+      font-size: 13px;
+      cursor: pointer;
+      color: var(--ink);
+      transition: border-color .12s, background .12s;
+    }
+
+    .country-chip-btn .chip-label {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .04em;
+    }
+
+    .country-chip-btn.selected {
+      background: #e9f7f5;
+      border-color: var(--teal);
+      color: var(--teal);
+    }
+
+    .day-status {
+      border-radius: 999px;
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .status-work { background: #e8f1fb; color: #23527a; }
+    .status-pto { background: #fdf1dc; color: #8a570f; }
+    .status-travel { background: #fce8e6; color: var(--red); }
+    .status-holiday { background: #edf8f1; color: var(--green); }
+    .status-weekend { background: #e9f7ef; color: var(--green); }
+
+    .event {
+      border-left: 4px solid var(--teal);
+      background: #f7fafb;
+      border-radius: 6px;
+      padding: 7px 8px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: opacity .12s;
+    }
+
+    .event:hover { opacity: .75; }
+
+    .more-items {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 700;
+      text-align: center;
+      padding: 2px 0;
+    }
+
+    .month-badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      color: var(--teal);
+      background: #e9f7f5;
+      border-radius: 4px;
+      padding: 1px 5px;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+
+    .event.flight { border-color: var(--red); }
+    .event.work { border-color: #23527a; }
+    .event.pto { border-color: var(--amber); }
+    .event.holiday { border-color: var(--green); }
+    .event.hotel { border-color: var(--violet); }
+
+    .event b {
+      display: block;
+      font-size: 12px;
+      margin-bottom: 2px;
+    }
+
+    .event span {
+      color: var(--muted);
+    }
+
+    .content-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 360px;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: 0 8px 20px rgba(24,32,42,0.05);
+      overflow: hidden;
+    }
+
+    .panel-head {
+      padding: 15px 16px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .panel-head h2 {
+      margin: 0;
+      font-size: 17px;
+    }
+
+    .panel-body {
+      padding: 16px;
+    }
+
+    .timeline-day {
+      display: grid;
+      grid-template-columns: 92px minmax(0, 1fr);
+      gap: 12px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .timeline-day:last-child {
+      border-bottom: 0;
+    }
+
+    .timeline-date {
+      font-weight: 900;
+    }
+
+    .timeline-date span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      margin-top: 4px;
+    }
+
+    .slots {
+      display: grid;
+      gap: 8px;
+    }
+
+    .slot {
+      display: grid;
+      grid-template-columns: 92px minmax(0, 1fr) 86px;
+      gap: 10px;
+      align-items: center;
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fbfcfd;
+    }
+
+    .slot-time {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .slot-title {
+      min-width: 0;
+    }
+
+    .slot-title b {
+      display: block;
+      overflow-wrap: anywhere;
+    }
+
+    .slot-title span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .tag {
+      justify-self: end;
+      border-radius: 999px;
+      padding: 5px 8px;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+      background: var(--soft);
+    }
+
+    .tag.flight { color: var(--red); background: #fce8e6; }
+    .tag.work { color: #23527a; background: #e8f1fb; }
+    .tag.pto { color: var(--amber); background: #fdf1dc; }
+    .tag.holiday { color: var(--green); background: #edf8f1; }
+    .tag.hotel { color: var(--violet); background: #eee9fb; }
+    .tag.plan { color: var(--teal); background: #e9f7f5; }
+
+    .flight-card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+      background: #fbfcfd;
+    }
+
+    .flight-route {
+      display: grid;
+      grid-template-columns: 1fr 42px 1fr;
+      gap: 12px;
+      align-items: center;
+      margin: 12px 0;
+    }
+
+    .airport strong {
+      display: block;
+      font-size: 26px;
+    }
+
+    .airport span,
+    .flight-card p,
+    .muted {
+      color: var(--muted);
+      margin: 0;
+      font-size: 13px;
+    }
+
+    .plane-line {
+      height: 1px;
+      background: var(--line);
+      position: relative;
+    }
+
+    .plane-line::after {
+      content: "→";
+      position: absolute;
+      right: -8px;
+      top: -10px;
+      color: var(--red);
+      font-weight: 900;
+    }
+
+    .pto-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .pto-table th,
+    .pto-table td {
+      padding: 11px 10px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      font-size: 13px;
+    }
+
+    .pto-table th {
+      color: var(--muted);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    label {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+      display: grid;
+      gap: 6px;
+    }
+
+    input, select, textarea {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fbfcfd;
+      color: var(--ink);
+      min-height: 40px;
+      padding: 8px 10px;
+      width: 100%;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 82px;
+    }
+
+    .full {
+      grid-column: 1 / -1;
+    }
+
+    .toast {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      background: #152331;
+      color: white;
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: .2s ease;
+      z-index: 20;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(21,35,49,.52);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 10;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: min(740px, 100%);
+      max-height: 92vh;
+      overflow: auto;
+      background: var(--panel);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .empty {
+      padding: 34px 16px;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    @media print {
+      .sidebar, .actions, .toolbar, .modal-backdrop, .toast { display: none !important; }
+      .app-shell { display: block; }
+      main { padding: 0; }
+      .view { display: block; break-after: page; }
+      body { background: white; }
+      .panel, .kpi, .day-card { box-shadow: none; }
+    }
+
+    @media (max-width: 1120px) {
+      .app-shell { grid-template-columns: 1fr; }
+      .sidebar {
+        position: static;
+        height: auto;
+        display: grid;
+        grid-template-columns: 1fr;
+      }
+      .nav-stack {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 8px;
+      }
+      .mini-panel { display: none; }
+      .calendar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .content-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 680px) {
+      main { padding: 18px; }
+      .topbar { display: block; }
+      .actions { justify-content: stretch; margin-top: 16px; }
+      .btn { flex: 1; justify-content: center; }
+      .title { font-size: 30px; }
+      .nav-stack { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .calendar { grid-template-columns: 1fr; }
+      .kpis { grid-template-columns: 1fr; }
+      .weekday { display: none; }
+      .slot { grid-template-columns: 1fr; }
+      .tag { justify-self: start; }
+      .timeline-day { grid-template-columns: 1fr; }
+      .form-grid { grid-template-columns: 1fr; }
+      .search { min-width: 0; width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">EU</div>
+        <div>
+          <h1>Eurotrip 2026</h1>
+          <p>Work, PTO, flights, and plans</p>
+        </div>
+      </div>
+
+      <div class="nav-label">Views</div>
+      <div class="nav-stack">
+        <button class="nav-button active" data-view-button="calendarView" title="Calendar view">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          Calendar
+        </button>
+        <button class="nav-button" data-view-button="timelineView" title="Hourly itinerary">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 8v5l3 2"/><circle cx="12" cy="12" r="9"/></svg>
+          Hourly
+        </button>
+        <button class="nav-button" data-view-button="ptoView" title="PTO tracker">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 2v4M16 2v4M3 10h18"/><rect x="3" y="4" width="18" height="18" rx="2"/><path d="m9 16 2 2 4-5"/></svg>
+          PTO
+        </button>
+        <button class="nav-button" data-view-button="travelView" title="Flights and lodging">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.5 4.5 9 2 7.5 4.5 9 7l1.5-2.5Z"/><path d="M10 22h4"/><path d="M12 22V11"/><path d="m2 16 20-6-20-6 5 6-5 6Z"/></svg>
+          Travel
+        </button>
+      </div>
+
+      <div class="mini-panel">
+        <strong id="sidebarDays">0</strong>
+        <span>trip days tracked</span>
+      </div>
+      <div class="mini-panel">
+        <strong id="sidebarPto">0</strong>
+        <span>PTO days planned</span>
+      </div>
+    </aside>
+
+    <main>
+      <section class="topbar">
+        <div>
+          <p class="eyebrow">Personal command center</p>
+          <h1 class="title">Eurotrip calendar</h1>
+          <p class="subtitle">A local-first itinerary board for balancing travel days, remote work blocks, PTO, flights, lodging, and daily plans. Your edits are saved in this browser.</p>
+        </div>
+        <div class="actions">
+          <button class="btn primary" id="addEventBtn" title="Add item">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+            Add item
+          </button>
+          <button class="btn" id="exportBtn" title="Download itinerary data">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
+            Export
+          </button>
+          <button class="btn" id="printBtn" title="Print planner">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v8H6z"/></svg>
+            Print
+          </button>
+        </div>
+      </section>
+
+      <section class="kpis" id="kpis"></section>
+
+      <section class="view active" id="calendarView">
+        <div class="toolbar">
+          <div class="filters" id="filterChips"></div>
+          <div class="filters">
+            <div class="shift-control" aria-label="Default work shift">
+              <span>NL work</span>
+              <button class="shift-button" data-shift="morning" title="Use 08:00 to 16:00 Netherlands time">08-16</button>
+              <button class="shift-button" data-shift="evening" title="Use 13:00 to 21:00 Netherlands time">13-21</button>
+            </div>
+            <input class="search" id="searchInput" placeholder="Search city, flight, plan, hotel...">
+          </div>
+        </div>
+        <div class="calendar" id="calendar"></div>
+      </section>
+
+      <section class="view" id="timelineView">
+        <div class="content-grid">
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Hourly itinerary</h2>
+              <span class="muted" id="timelineCount"></span>
+            </div>
+            <div id="timeline"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Work rhythm</h2>
+            </div>
+            <div class="panel-body">
+              <p class="muted">Use work items for remote hours and PTO items for time off. The dashboard totals them automatically.</p>
+              <div class="progress" title="PTO usage"><span id="ptoProgress"></span></div>
+              <p class="muted" style="margin-top:10px" id="workSummary"></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="ptoView">
+        <div class="content-grid">
+          <div class="panel">
+            <div class="panel-head">
+              <h2>PTO tracker</h2>
+              <button class="btn" id="addPtoBtn" title="Add PTO item">Add PTO</button>
+            </div>
+            <div class="panel-body" style="padding:0">
+              <table class="pto-table">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>City</th>
+                    <th>Hours</th>
+                    <th>Reason</th>
+                  </tr>
+                </thead>
+                <tbody id="ptoRows"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Balances</h2>
+            </div>
+            <div class="panel-body">
+              <label>Available PTO days
+                <input id="ptoAllowance" type="number" min="0" step="0.5">
+              </label>
+              <div class="progress" title="PTO balance"><span id="allowanceProgress"></span></div>
+              <p class="muted" style="margin-top:10px" id="allowanceSummary"></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="travelView">
+        <div class="content-grid">
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Flights and transfers</h2>
+              <button class="btn" id="addFlightBtn" title="Add flight">Add flight</button>
+            </div>
+            <div class="panel-body" id="flights"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Lodging</h2>
+            </div>
+            <div class="panel-body" id="lodging"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="modalBackdrop">
+    <form class="modal" id="eventForm">
+      <div class="panel-head">
+        <h2 id="modalTitle">Add itinerary item</h2>
+        <button class="btn" type="button" id="closeModalBtn" title="Close">Close</button>
+      </div>
+      <div class="panel-body">
+        <div class="form-grid">
+          <label>Type
+            <select id="itemType">
+              <option value="plan">Plan</option>
+              <option value="work">Remote work</option>
+              <option value="pto">PTO</option>
+              <option value="holiday">Holiday / day off</option>
+              <option value="flight">Flight</option>
+              <option value="hotel">Hotel</option>
+            </select>
+          </label>
+          <label>Date
+            <input id="itemDate" type="date" required>
+          </label>
+          <label>Start time
+            <input id="itemStart" type="time">
+          </label>
+          <label>End time
+            <input id="itemEnd" type="time">
+          </label>
+          <label>City
+            <input id="itemCity" placeholder="Lisbon, Paris, Rome...">
+          </label>
+          <label>Hours
+            <input id="itemHours" type="number" min="0" step="0.25" placeholder="Used for work/PTO totals">
+          </label>
+          <label class="full">Countries
+            <div class="country-chips" id="countryChecks"></div>
+          </label>
+          <label class="full">Title
+            <input id="itemTitle" required placeholder="Morning work block, flight to Madrid...">
+          </label>
+          <label class="full">Details
+            <textarea id="itemDetails" placeholder="Confirmation number, address, notes, links, meeting reminders..."></textarea>
+          </label>
+        </div>
+        <div class="actions" style="margin-top:16px">
+          <button class="btn danger" type="button" id="deleteBtn" style="display:none" title="Delete this item">Delete item</button>
+          <button class="btn" type="button" id="resetBtn" title="Reset sample data">Reset sample data</button>
+          <button class="btn primary" type="submit" title="Save item">Save item</button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const storageKey = "eurotrip-2026-planner-v8";
+
+    let editingId = null;
+
+    function generateId() {
+      return `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+    }
+
+    const sampleData = {
+      settings: {
+        ptoAllowanceDays: 10,
+        workShift: "morning"
+      },
+      items: [
+        { type: "flight", date: "2026-06-17", start: "", end: "14:20 (+1)", city: "Sao Paulo > Amsterdam", title: "KL792 to Amsterdam", details: "KLM KL792. Departs June 17. Arrives Amsterdam Schiphol (AMS) on June 18 at 14:20.", hours: 0 },
+        { type: "plan", date: "2026-06-18", start: "14:20", end: "", city: "Amsterdam", title: "Arrive at AMS", details: "Arrival from KL792. Add immigration, baggage, transfer, hotel, and first-night notes.", hours: 0 },
+        { type: "pto", date: "2026-06-18", start: "", end: "", city: "Amsterdam", title: "PTO day", details: "PTO 1 of about 10. Arrival day after KL792.", hours: 8 },
+        { type: "hotel", date: "2026-06-18", start: "", end: "2026-07-03", city: "Haarlem, Netherlands", title: "Stay with Simone", details: "Probably staying at Simone's, my aunt, in Haarlem from June 18 to July 3.", hours: 0 },
+        { type: "holiday", date: "2026-06-19", start: "", end: "", city: "Haarlem, Netherlands", title: "Work holiday", details: "Work holiday. No default work block and no PTO used.", hours: 0 },
+        { type: "plan", date: "2026-07-03", start: "", end: "", city: "Haarlem > Aachen", title: "Travel to Aachen", details: "Travel from Haarlem to Aachen on July 3. Add train route and timing once decided.", hours: 0 },
+        { type: "holiday", date: "2026-07-03", start: "", end: "", city: "Haarlem > Aachen", title: "Work holiday", details: "Work holiday. No default work block and no PTO used.", hours: 0 },
+        { type: "hotel", date: "2026-07-03", start: "", end: "2026-07-12", city: "Aachen, Germany", title: "Stay with Fernanda and Lucas", details: "Probably staying with Fernanda and Lucas in Aachen from July 3 through July 12.", hours: 0 },
+        { type: "plan", date: "2026-07-12", start: "", end: "", city: "Aachen > Haarlem", title: "Tentative travel back to Haarlem", details: "Probably travel Aachen to Haarlem on Sunday, July 12 to save PTO days.", hours: 0 },
+        { type: "plan", date: "2026-07-14", start: "", end: "", city: "Amsterdam", title: "Be back in Amsterdam", details: "Need to be back in Amsterdam by July 14 before KL1303 to Gdansk on July 15.", hours: 0 },
+        { type: "flight", date: "2026-07-15", start: "", end: "", city: "Amsterdam > Gdansk", title: "KL1303 to Gdansk", details: "KLM KL1303 to Gdansk for the wedding. Add departure time, arrival time, terminal, and booking details.", hours: 0 },
+        { type: "pto", date: "2026-07-15", start: "", end: "", city: "Amsterdam > Gdansk", title: "PTO day", details: "PTO 2 of about 10. Travel day for KL1303 to Gdansk.", hours: 8 },
+        { type: "plan", date: "2026-07-16", start: "", end: "", city: "Gdansk, Poland", title: "Wedding in Poland", details: "Wedding day in/near Gdansk. Add venue, dress code, transport, and timing.", hours: 0 },
+        { type: "pto", date: "2026-07-16", start: "", end: "", city: "Gdansk, Poland", title: "PTO day", details: "PTO 3 of about 10. Wedding day in Poland.", hours: 8 },
+        { type: "pto", date: "2026-07-17", start: "", end: "", city: "Gdansk, Poland", title: "PTO day", details: "PTO 4 of about 10. Recovery/flexible day after the wedding.", hours: 8 },
+        { type: "plan", date: "2026-07-18", start: "", end: "", city: "Gdansk > Sweden", title: "Tentative travel to Sweden", details: "Likely go to Sweden on July 18 or July 19. Add destination city and transport once decided.", hours: 0 },
+        { type: "flight", date: "2026-08-22", start: "", end: "19:50", city: "Amsterdam > Sao Paulo", title: "KL791 to Sao Paulo", details: "KLM KL791. Arrives Sao Paulo Guarulhos (GRU) on August 22 at 19:50. Add departure time, terminal, seat, and baggage details.", hours: 0 },
+        { type: "plan", date: "2026-08-22", start: "19:50", end: "", city: "Sao Paulo", title: "Arrive at GRU", details: "Arrival from KL791. Add pickup, onward transport, and recovery notes.", hours: 0 }
+      ]
+    };
+
+    const COUNTRIES = [
+      { code: "br", label: "BR", emoji: "🇧🇷", name: "Brazil",      patterns: ["sao paulo", "gru", "brazil", "brasil"] },
+      { code: "nl", label: "NL", emoji: "🇳🇱", name: "Netherlands", patterns: ["amsterdam", "ams", "haarlem", "netherlands"] },
+      { code: "de", label: "DE", emoji: "🇩🇪", name: "Germany",     patterns: ["aachen", "germany"] },
+      { code: "pl", label: "PL", emoji: "🇵🇱", name: "Poland",      patterns: ["gdansk", "poland"] },
+      { code: "se", label: "SE", emoji: "🇸🇪", name: "Sweden",      patterns: ["sweden"] }
+    ];
+
+    let state = loadState();
+    let activeFilter = "all";
+
+    const typeLabels = {
+      all: "All",
+      plan: "Plans",
+      work: "Work",
+      pto: "PTO",
+      holiday: "Holidays",
+      flight: "Flights",
+      hotel: "Hotels"
+    };
+
+    const views = [...document.querySelectorAll(".view")];
+    const navButtons = [...document.querySelectorAll("[data-view-button]")];
+    const calendar = document.getElementById("calendar");
+    const kpis = document.getElementById("kpis");
+    const filterChips = document.getElementById("filterChips");
+    const searchInput = document.getElementById("searchInput");
+    const shiftButtons = [...document.querySelectorAll("[data-shift]")];
+    const modalBackdrop = document.getElementById("modalBackdrop");
+    const eventForm = document.getElementById("eventForm");
+    const toast = document.getElementById("toast");
+
+    function loadState() {
+      const saved = localStorage.getItem(storageKey);
+      let data;
+      if (!saved) {
+        data = structuredClone(sampleData);
+      } else {
+        try {
+          data = JSON.parse(saved);
+          data.settings = { ...sampleData.settings, ...(data.settings || {}) };
+        } catch {
+          data = structuredClone(sampleData);
+        }
+      }
+      data.items = data.items.map(item => item.id ? item : { ...item, id: generateId() });
+      return data;
+    }
+
+    function saveState() {
+      localStorage.setItem(storageKey, JSON.stringify(state));
+    }
+
+    function parseDate(date) {
+      return new Date(`${date}T12:00:00`);
+    }
+
+    function formatDate(date, options) {
+      return new Intl.DateTimeFormat("en-US", options).format(parseDate(date));
+    }
+
+    function sortedItems() {
+      return [...state.items].sort(sortItems);
+    }
+
+    function sortItems(a, b) {
+        const date = a.date.localeCompare(b.date);
+        if (date !== 0) return date;
+        const time = (item) => item.start || item.end || "99:99";
+        const timeOrder = time(a).localeCompare(time(b));
+        if (timeOrder !== 0) return timeOrder;
+        const priority = { flight: 0, hotel: 1, work: 2, pto: 3, plan: 4 };
+        return (priority[a.type] ?? 9) - (priority[b.type] ?? 9);
+    }
+
+    function workShiftTimes() {
+      return state.settings.workShift === "evening"
+        ? { start: "13:00", end: "21:00", label: "13:00-21:00" }
+        : { start: "08:00", end: "16:00", label: "08:00-16:00" };
+    }
+
+    function defaultWorkItems() {
+      const range = tripRange(state.items);
+      const shift = workShiftTimes();
+      return daysBetween(range.start, range.end)
+        .filter(date => {
+          const day = parseDate(date).getDay();
+          return day !== 0 && day !== 6; // skip weekends
+        })
+        .filter(date => !state.items.some(item => item.date === date && (item.type === "pto" || item.type === "holiday")))
+        .map(date => {
+          const dayItems = state.items.filter(item => item.date === date);
+          const city = dayItems.find(item => item.city)?.city || "Remote";
+          return {
+            type: "work",
+            date,
+            start: shift.start,
+            end: shift.end,
+            city,
+            title: "Default remote work",
+            details: `8h default work block, Netherlands time. Add PTO to this date to remove the work requirement.`,
+            hours: 8,
+            virtual: true
+          };
+        });
+    }
+
+    function allItems() {
+      return [...state.items, ...defaultWorkItems()].sort(sortItems);
+    }
+
+    function timeRange(item) {
+      if (item.start && item.end) return `${item.start} - ${item.end}`;
+      if (item.start) return item.start;
+      if (item.end) return `Arrives ${item.end}`;
+      return "Anytime";
+    }
+
+    function filteredItems() {
+      const query = searchInput.value.trim().toLowerCase();
+      return allItems().filter(item => {
+        const matchesType = activeFilter === "all" || item.type === activeFilter;
+        const text = `${item.title} ${item.city} ${item.details} ${item.type}`.toLowerCase();
+        return matchesType && (!query || text.includes(query));
+      });
+    }
+
+    function tripRange(items = state.items) {
+      if (!items.length) return { start: "2026-06-17", end: "2026-08-22" };
+      const dates = items.map(item => item.date).sort();
+      return { start: dates[0], end: dates[dates.length - 1] };
+    }
+
+    function daysBetween(start, end) {
+      const days = [];
+      const cursor = parseDate(start);
+      const last = parseDate(end);
+      while (cursor <= last) {
+        days.push(cursor.toISOString().slice(0, 10));
+        cursor.setDate(cursor.getDate() + 1);
+      }
+      return days;
+    }
+
+    function typeIcon(type) {
+      return {
+        plan: "Map",
+        work: "Desk",
+        pto: "PTO",
+        holiday: "Off",
+        flight: "Air",
+        hotel: "Bed"
+      }[type] || "Item";
+    }
+
+    function flagsForItems(items) {
+      const explicitCodes = new Set(items.flatMap(item => item.countries || []));
+      if (explicitCodes.size > 0) {
+        return COUNTRIES.filter(c => explicitCodes.has(c.code));
+      }
+      // fallback: auto-detect from text
+      const text = items.map(item => `${item.city} ${item.title} ${item.details}`).join(" | ").toLowerCase();
+      return COUNTRIES.filter(c => c.patterns.some(p => text.includes(p)));
+    }
+
+    function dayStatus(items, date) {
+      if (items.some(item => item.type === "flight")) return ["Travel", "status-travel"];
+      if (items.some(item => item.type === "pto")) return ["PTO", "status-pto"];
+      if (items.some(item => item.type === "holiday")) return ["Holiday", "status-holiday"];
+      if (items.some(item => item.type === "work")) return ["Work", "status-work"];
+      const day = parseDate(date).getDay();
+      if (day === 0 || day === 6) return ["Weekend", "status-weekend"];
+      return ["Open", "status-weekend"];
+    }
+
+    function metrics() {
+      const items = state.items;
+      const ptoHours = items.filter(i => i.type === "pto").reduce((sum, i) => sum + Number(i.hours || 0), 0);
+      const workItems = allItems().filter(i => i.type === "work");
+      const workHours = workItems.reduce((sum, i) => sum + Number(i.hours || 0), 0);
+      const range = tripRange(items);
+      const dayCount = daysBetween(range.start, range.end).length;
+      const cities = new Set(items.map(i => i.city.split(">")[0].trim()).filter(Boolean));
+      const flightCount = items.filter(i => i.type === "flight").length;
+      return { ptoHours, ptoDays: ptoHours / 8, workHours, workBlocks: workItems.length, dayCount, cities: cities.size, flightCount };
+    }
+
+    function renderKpis() {
+      const m = metrics();
+      const allowance = Number(state.settings.ptoAllowanceDays || 0);
+      const ptoDays = Math.round(m.ptoDays);
+      const ptoRemaining = allowance - ptoDays;
+      const cards = [
+        ["Trip days", m.dayCount, "calendar span"],
+        ["Remote work", `${m.workHours}h`, "scheduled hours"],
+        ["PTO planned", `${ptoDays} / ${allowance}`, `${ptoRemaining >= 0 ? ptoRemaining + " days left" : Math.abs(ptoRemaining) + " over budget"}`],
+        ["Flights", m.flightCount, `${m.cities} cities`]
+      ];
+      kpis.innerHTML = cards.map(([label, value, helper]) => `
+        <article class="kpi">
+          <div class="row"><h2>${label}</h2></div>
+          <strong>${value}</strong>
+          <span class="kpi-helper">${helper}</span>
+        </article>
+      `).join("");
+      document.getElementById("sidebarDays").textContent = m.dayCount;
+      document.getElementById("sidebarPto").textContent = ptoDays;
+    }
+
+    function renderFilters() {
+      filterChips.innerHTML = Object.keys(typeLabels).map(type => `
+        <button class="chip ${activeFilter === type ? "active" : ""}" data-filter="${type}">
+          ${typeLabels[type]}
+        </button>
+      `).join("");
+      shiftButtons.forEach(button => {
+        button.classList.toggle("active", button.dataset.shift === state.settings.workShift);
+      });
+    }
+
+    function renderCalendar() {
+      const items = filteredItems();
+      const range = tripRange(state.items);
+      const days = daysBetween(range.start, range.end);
+      const offset = parseDate(range.start).getDay();
+      const weekdays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+      const blanks = Array.from({ length: offset }, (_, index) => `<article class="day-card dim" aria-hidden="true"></article>`).join("");
+
+      calendar.innerHTML = weekdays.map(day => `<div class="weekday">${day}</div>`).join("") + blanks + days.map(date => {
+        const dayItems = items.filter(item => item.date === date);
+        const allDayItems = allItems().filter(item => item.date === date);
+        const [status, statusClass] = dayStatus(allDayItems, date);
+        const city = allDayItems[0]?.city || "Open";
+        const flags = flagsForItems(allDayItems);
+        const d = parseDate(date);
+        const isFirstOfMonth = d.getDate() === 1;
+        const monthName = isFirstOfMonth ? d.toLocaleString("en-US", { month: "short" }).toUpperCase() : "";
+        const visible = dayItems.slice(0, 4);
+        const overflow = dayItems.length - 4;
+        return `
+          <article class="day-card month-${d.getMonth()}" data-date="${date}" style="cursor:pointer">
+            <div class="day-head">
+              <div class="date-num">${d.getDate()}${isFirstOfMonth ? `<span class="month-badge">${monthName}</span>` : ""}</div>
+              <div class="date-meta">
+                <strong>${formatDate(date, { weekday: "long" })}</strong>
+                <span>${city}</span>
+                <div class="flag-row" aria-label="Countries for this day">
+                  ${flags.map(flag => `<span class="flag-pill" title="${flag.name}">${flag.emoji}<span class="flag-label">${flag.label}</span></span>`).join("")}
+                </div>
+              </div>
+              <span class="day-status ${statusClass}">${status}</span>
+            </div>
+            ${visible.map(item => `
+              <div class="event ${item.type}" title="${item.details || ""}" data-id="${item.id || ""}">
+                <b>${item.start ? item.start + " " : ""}${item.title}</b>
+                <span>${typeIcon(item.type)} · ${item.city || "No city"}</span>
+              </div>
+            `).join("") || `<div class="empty">No matching items</div>`}
+            ${overflow > 0 ? `<div class="more-items">+${overflow} more</div>` : ""}
+          </article>
+        `;
+      }).join("");
+    }
+
+    function renderTimeline() {
+      const items = filteredItems();
+      const byDate = Map.groupBy(items, item => item.date);
+      const container = document.getElementById("timeline");
+      document.getElementById("timelineCount").textContent = `${items.length} items`;
+      if (!items.length) {
+        container.innerHTML = `<div class="empty">No itinerary items match the current filter.</div>`;
+        return;
+      }
+      container.innerHTML = [...byDate.entries()].map(([date, dayItems]) => `
+        <section class="timeline-day">
+          <div class="timeline-date">${formatDate(date, { month: "short", day: "numeric" })}<span>${formatDate(date, { weekday: "long" })}</span></div>
+          <div class="slots">
+            ${dayItems.map(item => `
+              <div class="slot">
+                <div class="slot-time">${timeRange(item)}</div>
+                <div class="slot-title"><b>${item.title}</b><span>${item.city || "No city"}${item.details ? " · " + item.details : ""}</span></div>
+                <span class="tag ${item.type}">${item.type}</span>
+              </div>
+            `).join("")}
+          </div>
+        </section>
+      `).join("");
+    }
+
+    function renderPto() {
+      const ptoItems = sortedItems().filter(item => item.type === "pto");
+      const rows = document.getElementById("ptoRows");
+      rows.innerHTML = ptoItems.map(item => `
+        <tr>
+          <td>${formatDate(item.date, { month: "short", day: "numeric", weekday: "short" })}</td>
+          <td>${item.city || ""}</td>
+          <td>${Number(item.hours || 0).toFixed(1)}</td>
+          <td>${item.title}</td>
+        </tr>
+      `).join("") || `<tr><td colspan="4" class="empty">No PTO logged yet.</td></tr>`;
+
+      const m = metrics();
+      const allowance = Number(state.settings.ptoAllowanceDays || 0);
+      const percent = allowance ? Math.min(100, (m.ptoDays / allowance) * 100) : 0;
+      document.getElementById("ptoAllowance").value = allowance;
+      document.getElementById("allowanceProgress").style.setProperty("--value", `${percent}%`);
+      document.getElementById("ptoProgress").style.setProperty("--value", `${percent}%`);
+      const ptoDays = Math.round(m.ptoDays);
+      document.getElementById("allowanceSummary").textContent = `${ptoDays} days planned, ${allowance - ptoDays} days remaining.`;
+      document.getElementById("workSummary").textContent = `${m.workHours} remote work hours scheduled across ${m.workBlocks} default work blocks, using ${workShiftTimes().label} Netherlands time unless PTO is set.`;
+    }
+
+    function renderTravel() {
+      const flights = sortedItems().filter(item => item.type === "flight");
+      document.getElementById("flights").innerHTML = flights.map(item => {
+        const [from, to] = item.city.split(">").map(part => part.trim());
+        return `
+          <article class="flight-card">
+            <p>${formatDate(item.date, { weekday: "long", month: "short", day: "numeric" })} · ${timeRange(item)}</p>
+            <div class="flight-route">
+              <div class="airport"><strong>${from || "FROM"}</strong><span>Departure</span></div>
+              <div class="plane-line"></div>
+              <div class="airport"><strong>${to || "TO"}</strong><span>Arrival</span></div>
+            </div>
+            <h3 style="margin:0 0 6px;font-size:15px">${item.title}</h3>
+            <p>${item.details || ""}</p>
+          </article>
+        `;
+      }).join("") || `<div class="empty">Add your flights here.</div>`;
+
+      const stays = sortedItems().filter(item => item.type === "hotel");
+      document.getElementById("lodging").innerHTML = stays.map(item => `
+        <article class="flight-card">
+          <p>${formatDate(item.date, { weekday: "long", month: "short", day: "numeric" })} · ${item.start || "TBD"}</p>
+          <h3 style="margin:8px 0 4px;font-size:16px">${item.title}</h3>
+          <p>${item.city}</p>
+          <p style="margin-top:8px">${item.details || ""}</p>
+        </article>
+      `).join("") || `<div class="empty">Add hotels, apartments, and check-in notes here.</div>`;
+    }
+
+    function renderAll() {
+      renderKpis();
+      renderFilters();
+      renderCalendar();
+      renderTimeline();
+      renderPto();
+      renderTravel();
+    }
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 2200);
+    }
+
+    function renderCountryChips(selected = []) {
+      const container = document.getElementById("countryChecks");
+      container.innerHTML = COUNTRIES.map(c => `
+        <button type="button" class="country-chip-btn ${selected.includes(c.code) ? "selected" : ""}" data-country="${c.code}">
+          ${c.emoji}<span class="chip-label">${c.label}</span>
+        </button>
+      `).join("");
+      container.querySelectorAll(".country-chip-btn").forEach(btn => {
+        btn.addEventListener("click", () => btn.classList.toggle("selected"));
+      });
+    }
+
+    function selectedCountries() {
+      return [...document.querySelectorAll(".country-chip-btn.selected")].map(btn => btn.dataset.country);
+    }
+
+    function openModal(type = "plan", prefillDate = null, item = null) {
+      eventForm.reset();
+      editingId = item ? item.id : null;
+      document.getElementById("modalTitle").textContent = item ? "Edit itinerary item" : "Add itinerary item";
+      document.getElementById("deleteBtn").style.display = item ? "" : "none";
+      renderCountryChips(item?.countries || []);
+      if (item) {
+        document.getElementById("itemType").value = item.type;
+        document.getElementById("itemDate").value = item.date;
+        document.getElementById("itemStart").value = item.start || "";
+        document.getElementById("itemEnd").value = item.end || "";
+        document.getElementById("itemCity").value = item.city || "";
+        document.getElementById("itemTitle").value = item.title || "";
+        document.getElementById("itemDetails").value = item.details || "";
+        document.getElementById("itemHours").value = item.hours || "";
+      } else {
+        document.getElementById("itemType").value = type;
+        document.getElementById("itemDate").value = prefillDate || tripRange().start;
+      }
+      modalBackdrop.classList.add("open");
+    }
+
+    function closeModal() {
+      editingId = null;
+      modalBackdrop.classList.remove("open");
+    }
+
+    navButtons.forEach(button => {
+      button.addEventListener("click", () => {
+        navButtons.forEach(nav => nav.classList.remove("active"));
+        button.classList.add("active");
+        views.forEach(view => view.classList.toggle("active", view.id === button.dataset.viewButton));
+      });
+    });
+
+    filterChips.addEventListener("click", event => {
+      const button = event.target.closest("[data-filter]");
+      if (!button) return;
+      activeFilter = button.dataset.filter;
+      renderAll();
+    });
+
+    shiftButtons.forEach(button => {
+      button.addEventListener("click", () => {
+        state.settings.workShift = button.dataset.shift;
+        saveState();
+        renderAll();
+        showToast(`Default work shift set to ${workShiftTimes().label} NL time`);
+      });
+    });
+
+    searchInput.addEventListener("input", renderAll);
+    document.getElementById("addEventBtn").addEventListener("click", () => openModal("plan"));
+    document.getElementById("addPtoBtn").addEventListener("click", () => openModal("pto"));
+    document.getElementById("addFlightBtn").addEventListener("click", () => openModal("flight"));
+    document.getElementById("closeModalBtn").addEventListener("click", closeModal);
+    document.getElementById("printBtn").addEventListener("click", () => window.print());
+
+    document.getElementById("ptoAllowance").addEventListener("change", event => {
+      state.settings.ptoAllowanceDays = Number(event.target.value || 0);
+      saveState();
+      renderAll();
+      showToast("PTO allowance updated");
+    });
+
+    eventForm.addEventListener("submit", event => {
+      event.preventDefault();
+      const updated = {
+        id: editingId || generateId(),
+        type: document.getElementById("itemType").value,
+        date: document.getElementById("itemDate").value,
+        start: document.getElementById("itemStart").value,
+        end: document.getElementById("itemEnd").value,
+        city: document.getElementById("itemCity").value.trim(),
+        title: document.getElementById("itemTitle").value.trim(),
+        details: document.getElementById("itemDetails").value.trim(),
+        hours: Number(document.getElementById("itemHours").value || 0),
+        countries: selectedCountries()
+      };
+      if (editingId) {
+        const index = state.items.findIndex(i => i.id === editingId);
+        if (index !== -1) state.items[index] = updated;
+      } else {
+        state.items.push(updated);
+      }
+      saveState();
+      closeModal();
+      renderAll();
+      showToast(editingId ? "Item updated" : "Itinerary item saved");
+    });
+
+    document.getElementById("deleteBtn").addEventListener("click", () => {
+      if (!editingId) return;
+      state.items = state.items.filter(i => i.id !== editingId);
+      saveState();
+      closeModal();
+      renderAll();
+      showToast("Item deleted");
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      state = structuredClone(sampleData);
+      state.items = state.items.map(item => ({ ...item, id: generateId() }));
+      saveState();
+      closeModal();
+      renderAll();
+      showToast("Sample itinerary restored");
+    });
+
+    document.getElementById("exportBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "eurotrip-2026-itinerary.json";
+      link.click();
+      URL.revokeObjectURL(url);
+      showToast("Itinerary data exported");
+    });
+
+    modalBackdrop.addEventListener("click", event => {
+      if (event.target === modalBackdrop) closeModal();
+    });
+
+    // Click event card → edit; click day card background → add for that date
+    calendar.addEventListener("click", event => {
+      const eventEl = event.target.closest("[data-id]");
+      if (eventEl && eventEl.dataset.id) {
+        const item = allItems().find(i => i.id === eventEl.dataset.id);
+        if (item && !item.virtual) { openModal("plan", null, item); return; }
+      }
+      const dayCard = event.target.closest("[data-date]");
+      if (dayCard) { openModal("plan", dayCard.dataset.date); }
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
